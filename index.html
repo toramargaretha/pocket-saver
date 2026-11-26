@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Saver — Personal Finance Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/wallet-logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js untuk visualisasi grafik pengeluaran -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Header / Navigasi Utama -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="brand">
+        <img src="assets/icons/wallet-logo.svg" alt="Logo Pocket Saver" class="brand-logo" />
+        <div>
+          <h1>Pocket Saver</h1>
+          <p class="brand-subtitle">Catatan &amp; Kontrol Budget Pribadi</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-budget-modal" class="btn btn-secondary">
+          Atur Budget &amp; Periode
+        </button>
+        <button type="button" id="btn-export-json" class="btn btn-outline">
+          Backup JSON
+        </button>
+        <label for="input-import-json" class="btn btn-outline file-label">
+          Restore JSON
+          <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Banner Info Periode Aktif & Status Peringatan Budget -->
+    <section class="period-banner card" aria-label="Informasi Periode Budget">
+      <div class="period-info">
+        <span class="badge-period" id="active-period-label">Periode Aktif: -</span>
+        <p class="period-dates" id="active-period-dates">-</p>
+      </div>
+      <div class="status-indicator" id="budget-status-indicator" role="status">
+        <span class="status-dot"></span>
+        <span id="budget-status-text">Memuat status budget...</span>
+      </div>
+    </section>
+
+    <!-- Bagian A: Dashboard Ringkasan Keuangan -->
+    <section class="dashboard-section" aria-label="Dashboard Ringkasan Keuangan">
+      <div class="summary-grid">
+        <article class="card summary-card">
+          <span class="card-label">Total Budget Periode</span>
+          <strong class="card-value" id="stat-total-budget">Rp 0</strong>
+          <small class="card-hint" id="stat-budget-detail">Budget dasar periode aktif</small>
+        </article>
+
+        <article class="card summary-card">
+          <span class="card-label">Pemasukan Tambahan</span>
+          <strong class="card-value text-income" id="stat-total-income">Rp 0</strong>
+          <small class="card-hint">Menambah kapasitas dana periode ini</small>
+        </article>
+
+        <article class="card summary-card">
+          <span class="card-label">Total Pengeluaran</span>
+          <strong class="card-value text-expense" id="stat-total-expense">Rp 0</strong>
+          <small class="card-hint" id="stat-expense-percent-hint">0% dari total dana terpakai</small>
+        </article>
+
+        <article class="card summary-card highlight-card">
+          <span class="card-label">Sisa Budget Tersedia</span>
+          <strong class="card-value" id="stat-remaining-budget">Rp 0</strong>
+          <small class="card-hint" id="stat-daily-allowance">Sisa aman harian: Rp 0/hari</small>
+        </article>
+      </div>
+
+      <!-- Progress Bar Pemakaian Budget & Ringkasan Harian/Mingguan -->
+      <div class="insights-grid">
+        <article class="card progress-card">
+          <div class="progress-header">
+            <div>
+              <h2>Pemakaian Budget</h2>
+              <p class="muted-text" id="plan-evaluation-text">Evaluasi rencana keuangan periode aktif</p>
+            </div>
+            <span class="progress-percent" id="stat-used-percentage">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progress-track">
+            <div class="progress-fill" id="budget-progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progress-spent-label">Terpakai: Rp 0</span>
+            <span id="progress-limit-label">Total Dana: Rp 0</span>
+          </div>
+        </article>
+
+        <article class="card quick-stats-card">
+          <h2>Ringkasan Pengeluaran Terbaru</h2>
+          <div class="quick-stats-list">
+            <div class="quick-stat-item">
+              <div>
+                <span class="quick-stat-label">Pengeluaran Hari Ini</span>
+                <small class="muted-text" id="today-date-label">-</small>
+              </div>
+              <strong class="quick-stat-value text-expense" id="stat-today-expense">Rp 0</strong>
+            </div>
+            <div class="quick-stat-item">
+              <div>
+                <span class="quick-stat-label">Pengeluaran Minggu Ini</span>
+                <small class="muted-text" id="week-range-label">Senin - Minggu</small>
+              </div>
+              <strong class="quick-stat-value text-expense" id="stat-week-expense">Rp 0</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bagian Visualisasi Data (Chart.js) -->
+    <section class="charts-section" aria-label="Visualisasi Data Pengeluaran">
+      <article class="card chart-card">
+        <div class="chart-header">
+          <h2>Pengeluaran per Kategori</h2>
+          <span class="muted-text">Periode aktif</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="category-chart"></canvas>
+          <p class="empty-chart-msg hidden" id="category-chart-empty">
+            Belum ada pengeluaran di periode aktif untuk ditampilkan.
+          </p>
+        </div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="chart-header">
+          <h2>Pola Pengeluaran</h2>
+          <div class="chart-tabs" role="tablist" aria-label="Pilih Tampilan Grafik">
+            <button type="button" class="tab-btn active" data-chart-mode="daily">7 Hari Terakhir</button>
+            <button type="button" class="tab-btn" data-chart-mode="weekly">Mingguan</button>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="trend-chart"></canvas>
+          <p class="empty-chart-msg hidden" id="trend-chart-empty">
+            Belum ada data pengeluaran untuk grafik tren.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bagian B: Manajemen Transaksi (Form & Daftar Transaksi) -->
+    <section class="transactions-section" aria-label="Manajemen Transaksi">
+      <!-- Form Tambah / Edit Transaksi -->
+      <article class="card form-card">
+        <div class="card-title-row">
+          <h2 id="form-title">Catat Transaksi Baru</h2>
+          <span class="edit-badge hidden" id="edit-mode-badge">Mode Edit</span>
+        </div>
+
+        <form id="transaction-form" novalidate>
+          <input type="hidden" id="tx-id" />
+
+          <div class="form-group">
+            <label for="tx-type">Jenis Transaksi</label>
+            <div class="type-toggle">
+              <label class="type-option">
+                <input type="radio" name="tx-type" value="expense" checked />
+                <span>Pengeluaran</span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="tx-type" value="income" />
+                <span>Pemasukan Tambahan</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-date">Tanggal</label>
+              <input type="date" id="tx-date" required />
+            </div>
+            <div class="form-group">
+              <label for="tx-amount">Nominal (Rp)</label>
+              <input type="number" id="tx-amount" min="1" step="1" placeholder="Contoh: 35000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-category">Kategori</label>
+            <select id="tx-category" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-description">Catatan / Deskripsi</label>
+            <input type="text" id="tx-description" maxlength="100" placeholder="Contoh: Makan siang warteg" required />
+          </div>
+
+          <p class="form-error hidden" id="tx-form-error"></p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-submit-tx">Simpan Transaksi</button>
+            <button type="button" class="btn btn-secondary hidden" id="btn-cancel-edit">Batal Edit</button>
+          </div>
+        </form>
+
+        <div class="utility-actions">
+          <button type="button" class="btn-link" id="btn-load-sample">Isi Data Contoh</button>
+          <button type="button" class="btn-link text-danger" id="btn-reset-data">Reset Semua Data</button>
+        </div>
+      </article>
+
+      <!-- Daftar & Filter Transaksi -->
+      <article class="card list-card">
+        <div class="list-header">
+          <div>
+            <h2>Riwayat Transaksi</h2>
+            <p class="muted-text" id="tx-count-label">0 transaksi ditampilkan</p>
+          </div>
+        </div>
+
+        <!-- Bar Filter -->
+        <div class="filter-bar">
+          <input type="search" id="filter-search" placeholder="Cari catatan transaksi..." aria-label="Cari transaksi" />
+          <select id="filter-scope" aria-label="Filter periode">
+            <option value="active">Periode Aktif</option>
+            <option value="all">Semua Waktu</option>
+          </select>
+          <select id="filter-type" aria-label="Filter jenis transaksi">
+            <option value="all">Semua Jenis</option>
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+          </select>
+          <select id="filter-category" aria-label="Filter kategori">
+            <option value="all">Semua Kategori</option>
+          </select>
+        </div>
+
+        <!-- Tabel / List Transaksi -->
+        <div class="table-responsive">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori &amp; Catatan</th>
+                <th class="text-right">Nominal</th>
+                <th class="text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body">
+              <!-- Diisi otomatis oleh JavaScript -->
+            </tbody>
+          </table>
+          <div class="empty-state hidden" id="tx-empty-state">
+            <p>Belum ada transaksi yang sesuai dengan filter saat ini.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Modal Pengaturan Budget & Periode -->
+  <div class="modal-backdrop hidden" id="budget-modal" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2 id="budget-modal-title">Pengaturan Budget &amp; Periode</h2>
+        <button type="button" class="btn-close" id="btn-close-budget-modal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="budget-form" novalidate>
+        <div class="form-group">
+          <label for="budget-period-name">Nama Periode</label>
+          <input type="text" id="budget-period-name" maxlength="60" placeholder="Contoh: Budget November 2026" required />
+        </div>
+
+        <div class="form-group">
+          <label for="budget-amount">Target Budget (Rp)</label>
+          <input type="number" id="budget-amount" min="0" step="1000" placeholder="Contoh: 3000000" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="budget-start-date">Tanggal Mulai</label>
+            <input type="date" id="budget-start-date" required />
+          </div>
+          <div class="form-group">
+            <label for="budget-end-date">Tanggal Selesai</label>
+            <input type="date" id="budget-end-date" required />
+          </div>
+        </div>
+
+        <p class="form-error hidden" id="budget-form-error"></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel-budget-modal">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
