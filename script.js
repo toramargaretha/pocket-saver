@@ -131,7 +131,7 @@ function createDefaultState() {
 
   return {
     budget: {
-      name: `Budget ${monthLabel}`,
+      name: `Anggaran ${monthLabel}`,
       amount: 3000000,
       startDate: firstDay,
       endDate: lastDay,
