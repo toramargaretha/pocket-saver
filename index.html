@@ -18,19 +18,19 @@
         <img src="assets/icons/wallet-logo.svg" alt="Logo Pocket Saver" class="brand-logo" />
         <div>
           <h1>Pocket Saver</h1>
-          <p class="brand-subtitle">Catatan &amp; Kontrol Budget Pribadi</p>
+          <p class="brand-subtitle">Catatan Keuangan Pribadi</p>
         </div>
       </div>
 
       <div class="header-actions">
         <button type="button" id="btn-budget-modal" class="btn btn-secondary">
-          Atur Budget &amp; Periode
+          Atur Anggaran &amp; Periode
         </button>
         <button type="button" id="btn-export-json" class="btn btn-outline">
-          Backup JSON
+          Simpan Cadangan
         </button>
         <label for="input-import-json" class="btn btn-outline file-label">
-          Restore JSON
+          Pulihkan Data
           <input type="file" id="input-import-json" accept=".json,application/json" hidden />
         </label>
       </div>
@@ -39,7 +39,7 @@
 
   <main class="container main-layout">
     <!-- Banner Info Periode Aktif & Status Peringatan Budget -->
-    <section class="period-banner card" aria-label="Informasi Periode Budget">
+    <section class="period-banner card" aria-label="Informasi Periode Anggaran">
       <div class="period-info">
         <span class="badge-period" id="active-period-label">Periode Aktif: -</span>
         <p class="period-dates" id="active-period-dates">-</p>
@@ -54,9 +54,9 @@
     <section class="dashboard-section" aria-label="Dashboard Ringkasan Keuangan">
       <div class="summary-grid">
         <article class="card summary-card">
-          <span class="card-label">Total Budget Periode</span>
+          <span class="card-label">Total Anggaran Periode</span>
           <strong class="card-value" id="stat-total-budget">Rp 0</strong>
-          <small class="card-hint" id="stat-budget-detail">Budget dasar periode aktif</small>
+          <small class="card-hint" id="stat-budget-detail">Anggaran dasar periode aktif</small>
         </article>
 
         <article class="card summary-card">
@@ -72,18 +72,18 @@
         </article>
 
         <article class="card summary-card highlight-card">
-          <span class="card-label">Sisa Budget Tersedia</span>
+          <span class="card-label">Sisa Anggaran</span>
           <strong class="card-value" id="stat-remaining-budget">Rp 0</strong>
           <small class="card-hint" id="stat-daily-allowance">Sisa aman harian: Rp 0/hari</small>
         </article>
       </div>
 
-      <!-- Progress Bar Pemakaian Budget & Ringkasan Harian/Mingguan -->
+      <!-- Progress Bar Pemakaian Anggaran & Ringkasan Harian/Mingguan -->
       <div class="insights-grid">
         <article class="card progress-card">
           <div class="progress-header">
             <div>
-              <h2>Pemakaian Budget</h2>
+              <h2>Pemakaian Anggaran</h2>
               <p class="muted-text" id="plan-evaluation-text">Evaluasi rencana keuangan periode aktif</p>
             </div>
             <span class="progress-percent" id="stat-used-percentage">0%</span>
@@ -262,22 +262,22 @@
 
   </main>
 
-  <!-- Modal Pengaturan Budget & Periode -->
+  <!-- Modal Pengaturan Anggaran & Periode -->
   <div class="modal-backdrop hidden" id="budget-modal" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
     <div class="modal-content card">
       <div class="modal-header">
-        <h2 id="budget-modal-title">Pengaturan Budget &amp; Periode</h2>
+        <h2 id="budget-modal-title">Atur Anggaran &amp; Periode</h2>
         <button type="button" class="btn-close" id="btn-close-budget-modal" aria-label="Tutup">&times;</button>
       </div>
 
       <form id="budget-form" novalidate>
         <div class="form-group">
           <label for="budget-period-name">Nama Periode</label>
-          <input type="text" id="budget-period-name" maxlength="60" placeholder="Contoh: Budget November 2026" required />
+          <input type="text" id="budget-period-name" maxlength="60" placeholder="Contoh: Anggaran November 2026" required />
         </div>
 
         <div class="form-group">
-          <label for="budget-amount">Target Budget (Rp)</label>
+          <label for="budget-amount">Jumlah Anggaran (Rp)</label>
           <input type="number" id="budget-amount" min="0" step="1000" placeholder="Contoh: 3000000" required />
         </div>
 

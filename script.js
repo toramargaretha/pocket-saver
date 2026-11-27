@@ -247,7 +247,7 @@ function renderDashboard() {
   document.getElementById('stat-budget-detail').textContent =
     totalIncome > 0
       ? `Total dana dengan pemasukan: ${formatRupiah(totalFunds)}`
-      : 'Budget dasar periode aktif';
+      : 'Anggaran dasar periode aktif';
 
   document.getElementById('stat-total-income').textContent = formatRupiah(totalIncome);
   document.getElementById('stat-total-expense').textContent = formatRupiah(totalExpense);
@@ -266,11 +266,11 @@ function renderDashboard() {
   const planEvalEl = document.getElementById('plan-evaluation-text');
 
   if (todayStr > budget.endDate) {
-    dailyAllowanceEl.textContent = 'Periode budget telah berakhir';
+    dailyAllowanceEl.textContent = 'Periode anggaran telah berakhir';
     planEvalEl.textContent =
       remainingBudget >= 0
         ? `Periode selesai dengan sisa ${formatRupiah(remainingBudget)}.`
-        : `Periode selesai melebihi budget sebesar ${formatRupiah(Math.abs(remainingBudget))}.`;
+        : `Periode selesai melebihi anggaran sebesar ${formatRupiah(Math.abs(remainingBudget))}.`;
   } else {
     const effectiveStart = todayStr > budget.startDate ? todayStr : budget.startDate;
     const remainingDays = Math.max(1, diffDaysInclusive(effectiveStart, budget.endDate));
@@ -284,7 +284,7 @@ function renderDashboard() {
     const idealBudgetRatio = elapsedDays > 0 ? (elapsedDays / totalPeriodDays) * 100 : 0;
 
     if (elapsedDays === 0) {
-      planEvalEl.textContent = 'Periode budget belum dimulai.';
+      planEvalEl.textContent = 'Periode anggaran belum dimulai.';
     } else if (usedPercent > 100) {
       planEvalEl.textContent = 'Pengeluaran sudah melewati rencana total dana periode ini.';
     } else if (usedPercent > idealBudgetRatio + 10) {
@@ -322,13 +322,13 @@ function renderDashboard() {
   if (usedPercent > 100) {
     progressFill.classList.add('danger');
     statusIndicator.classList.add('danger');
-    statusText.textContent = 'Melebihi Budget!';
+    statusText.textContent = 'Anggaran terlampaui!';
   } else if (usedPercent >= 80) {
     progressFill.classList.add('warning');
     statusIndicator.classList.add('warning');
-    statusText.textContent = 'Mendekati Limit Budget';
+    statusText.textContent = 'Hampir mencapai batas anggaran';
   } else {
-    statusText.textContent = 'Budget Aman';
+    statusText.textContent = 'Anggaran masih aman';
   }
 
   // Render ringkasan hari ini & minggu ini
@@ -759,7 +759,7 @@ function handleBudgetSubmit(event) {
     return showFormError(errorEl, 'Nama periode wajib diisi.');
   }
   if (!Number.isFinite(amount) || amount < 0) {
-    return showFormError(errorEl, 'Nominal budget tidak boleh negatif.');
+    return showFormError(errorEl, 'Jumlah anggaran tidak boleh kurang dari nol.');
   }
   if (!startDate || !endDate || startDate > endDate) {
     return showFormError(
@@ -772,7 +772,7 @@ function handleBudgetSubmit(event) {
   saveState();
   closeBudgetModal();
   renderAll();
-  showToast('Pengaturan budget & periode diperbarui.');
+  showToast('Pengaturan anggaran dan periode diperbarui.');
 }
 
 // ==========================================================
@@ -792,12 +792,12 @@ function exportJsonBackup() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `backup-keuangan-${toLocalDateString(new Date())}.json`;
+  link.download = `cadangan-keuangan-${toLocalDateString(new Date())}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-  showToast('File backup JSON berhasil diunduh.');
+  showToast('Salinan data berhasil disimpan.');
 }
 
 function handleImportJson(event) {
@@ -812,12 +812,12 @@ function handleImportJson(event) {
       const candidate = parsed && parsed.data ? parsed.data : parsed;
 
       if (!isValidState(candidate)) {
-        window.alert('Format file JSON tidak valid atau tidak sesuai dengan Pocket Saver.');
+        window.alert('File ini tidak cocok atau rusak. Pilih file cadangan Pocket Saver.');
         return;
       }
 
       const confirmed = window.confirm(
-        `Restore ${candidate.transactions.length} transaksi untuk periode "${candidate.budget.name}"? Data saat ini akan digantikan.`
+        `Pulihkan ${candidate.transactions.length} transaksi untuk periode "${candidate.budget.name}"? Data saat ini akan diganti.`
       );
       if (!confirmed) return;
 
@@ -825,9 +825,9 @@ function handleImportJson(event) {
       saveState();
       resetTransactionForm();
       renderAll();
-      showToast('Data keuangan berhasil di-restore.');
+      showToast('Data berhasil dipulihkan.');
     } catch (err) {
-      window.alert('Gagal membaca file JSON. Pastikan file backup tidak rusak.');
+      window.alert('File tidak bisa dibuka. Pastikan file cadangan tidak rusak.');
     }
   };
   reader.readAsText(file);
